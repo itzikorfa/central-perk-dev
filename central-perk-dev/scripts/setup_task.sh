@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Usage: setup_task.sh <task-id> [roles...]
+# Creates work/<task-id>/ with a folder per character, each holding
+# INSTRUCTIONS.md (from agents/), BRIEF.md and OUTPUT.md.
+# Default roles: all six. Joey, Chandler and Monica are always added.
+set -euo pipefail
+
+if [ $# -lt 1 ]; then
+  echo "Usage: $0 <task-id> [roles...]" >&2
+  exit 1
+fi
+
+TASK_ID="$1"; shift
+SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORK_ROOT="${WORK_ROOT:-$PWD/work}"
+TASK_DIR="$WORK_ROOT/$TASK_ID"
+
+if [ $# -gt 0 ]; then
+  ROLES=("ross" "$@" "joey" "chandler" "monica")
+else
+  ROLES=(ross phoebe rachel joey chandler monica)
+fi
+# de-duplicate, keep order
+mapfile -t ROLES < <(printf '%s\n' "${ROLES[@]}" | awk '!seen[$0]++')
+
+mkdir -p "$TASK_DIR/repos"
+for f in TASK.md REPOS.md STATUS.md; do
+  [ -f "$TASK_DIR/$f" ] || printf '# %s — %s\n\n' "${f%.md}" "$TASK_ID" > "$TASK_DIR/$f"
+done
+
+if [ ! -f "$TASK_DIR/SPEC.md" ]; then
+  sed -e "s/{TASK_ID}/$TASK_ID/g" -e "s/{DATE}/$(date +%F)/g" \
+    "$SKILL_DIR/templates/SPEC.md" > "$TASK_DIR/SPEC.md"
+fi
+
+for role in "${ROLES[@]}"; do
+  src="$SKILL_DIR/agents/$role.md"
+  if [ ! -f "$src" ]; then
+    echo "Unknown role: $role (no $src)" >&2
+    exit 1
+  fi
+  dir="$TASK_DIR/$role"
+  mkdir -p "$dir"
+  cp "$src" "$dir/INSTRUCTIONS.md"
+  [ -f "$dir/BRIEF.md" ]  || printf '# Brief for %s — %s\n\n_Ross fills this in._\n' "$role" "$TASK_ID" > "$dir/BRIEF.md"
+  [ -f "$dir/OUTPUT.md" ] || printf '# %s output — %s\n\n## Open questions\n\n' "$role" "$TASK_ID" > "$dir/OUTPUT.md"
+  echo "- [ ] $role" >> "$TASK_DIR/STATUS.md"
+done
+
+echo "Workspace ready: $TASK_DIR (${ROLES[*]})"

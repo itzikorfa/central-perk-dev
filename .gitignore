@@ -1,0 +1,4 @@
+work/
+testdrive/drive-*/
+__pycache__/
+*.skill

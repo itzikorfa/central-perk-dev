@@ -1,0 +1,38 @@
+# Which model each Friend uses.
+# Pick "provider" per Friend. Tier picks model for that provider.
+# Empty model = CLI default. Checked Dec 2026 — models change, update here.
+# Easiest: run scripts/configure.sh. It asks you and fills in "friends" below.
+
+# false = Ross asks you on first run which tool/model each group uses.
+configured: false
+
+tiers:
+  claude:
+    top: opus            # Claude Code alias -> newest Opus
+    standard: sonnet     # alias -> newest Sonnet
+  openai:
+    top: gpt-6.2-sol     # strong coding model (ID from Codex docs)
+    standard: gpt-6.1-sol  # cheaper, Codex CLI default
+    # Harder reasoning: GPT-6.2 Astra. Check exact ID in your Codex /model list first.
+  gemini:
+    top: pro             # Gemini CLI alias -> best Pro model your account has
+    standard: flash      # alias -> Flash, fast + cheap
+  copilot:
+    top: ""              # empty = Copilot default. Run /model in copilot to see your list,
+    standard: ""         # then put IDs here (Copilot offers Claude, GPT and other models)
+
+# CLI used by scripts/run_role.sh when agent cannot spawn subagents itself.
+# Each lets the Friend edit files in the task folder, nothing more.
+cli:
+  claude: claude --model {model} --permission-mode acceptEdits -p
+  openai: codex exec --model {model} --sandbox workspace-write
+  gemini: gemini --model {model} --approval-mode auto_edit -p
+  copilot: copilot --model {model} --allow-all-tools -s -p
+
+friends:
+  ross:     { provider: claude, tier: top }       # boss needs best brain
+  phoebe:   { provider: claude, tier: top }       # edge cases need deep thinking
+  rachel:   { provider: claude, tier: top }       # design very important -> Opus
+  joey:     { provider: claude, tier: standard }  # coding -> Sonnet, fast
+  chandler: { provider: claude, tier: standard }  # tests -> Sonnet
+  monica:   { provider: claude, tier: top }       # security review -> best brain
