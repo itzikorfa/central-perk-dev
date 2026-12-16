@@ -40,6 +40,6 @@ central-perk-dev/scripts/configure.sh
 
 See [`testdrive/`](testdrive/README.md): a sample ticket, a tiny sample repo with two hidden security problems, and a scorecard for comparing tools.
 
-## Note
+## About the names
 
-Character names only. The skill uses its own original status lines, not quotes from the show.
+Fan-made tribute, not affiliated with or endorsed by the makers of *Friends*. Character and place names are used only as role labels; no images, logos, quotes or other material from the show are used, and all text, code and design are original. "Friends", "Central Perk" and the character names are trademarks of their respective owners. See [NOTICE.md](NOTICE.md).
