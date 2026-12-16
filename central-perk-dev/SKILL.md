@@ -1,7 +1,7 @@
 ---
 name: central-perk-dev
 description: Develop a feature or work a Jira task with a Friends-themed agent team. Ross orchestrates; Joey develops, Chandler tests, Monica reviews (incl. security), Rachel designs, Phoebe brainstorms requirements and edge cases. Works in Claude Code, Codex, GitHub Copilot CLI, Gemini CLI or any agent that reads markdown and runs shell. Use when the user hands over a Jira ticket or feature request and wants the Central Perk team on it.
-compatibility: Requires git and bash. Optional - Jira/wiki connector or CLI; claude, codex, copilot or gemini CLI for per-Friend models.
+compatibility: Requires git and bash. Optional - python3 for the HTML report; Jira/wiki connector or CLI; claude, codex, copilot, gemini or any added CLI for per-Friend models.
 ---
 
 # Central Perk Dev Team
@@ -30,6 +30,7 @@ Plain markdown + bash. No tool that only one vendor has.
 - **Claude Code:** spawn each Friend as subagent. Pass model from `models.yaml` (`opus` / `sonnet`).
 - **Codex, Copilot, Gemini CLI, others:** if agent can spawn subagents with model choice, do same. If not, run `scripts/run_role.sh <task-id> <friend>` — it calls the CLI set in `models.yaml` with right model. If no CLI there either, Ross plays each Friend himself, one by one, reading their file.
 - Mixing is fine: Ross in Claude, Joey in Codex. `models.yaml` decides.
+- **Add your own AI tool:** in `models.yaml` add a block under `tiers:` and one line under `cli:` with the same name (`{model}` gets filled, prompt goes last). Run `scripts/configure.sh` — it shows in the menu. Nothing else to change.
 - Follows open Agent Skills format (agentskills.io). Install = copy this folder:
   - Claude Code: `.claude/skills/central-perk-dev/` (repo) or `~/.claude/skills/`
   - Codex: `.agents/skills/central-perk-dev/` (repo) or `~/.agents/skills/`
@@ -69,6 +70,16 @@ Plain markdown + bash. No tool that only one vendor has.
    - Use connector or CLI if have one. None → tell user, give spec text to paste.
    - Show user spec first. Post to Jira / wiki only after user OK.
    - Also give PR title + text. No push, no PR without user OK.
+7. **Final report (ask first: "Want final report, MD + HTML?" — unattended → yes, it's free).** Run `scripts/build_report.py <task-id>`. Makes `REPORT.md` + `REPORT.html` in task folder: per Friend what they did, why, why best; verdicts; cost per step; open questions. Built by script from each Friend's `## Report` section → 0 model tokens. Never write the report with a model. Copy both next to spec in repo if user wants (`docs/specs/<task-id>-report.*`).
+
+## Save tokens (cost first, no gimmicks)
+- Report + HTML = script, 0 tokens. Folders, spec skeleton, cost log = scripts, 0 tokens.
+- Top model only where it pays: planning, design, security. Standard for code, tests, anything mechanical.
+- Briefs ≤ 15 lines. Pass file paths, not file text. Each Friend reads only files its brief names.
+- `OUTPUT.md` ≤ 60 lines. `## Report` ≤ 5 lines. Caveman style everywhere.
+- Skip Rachel without UI/API change. Gunther only when sent.
+- Fix rounds: send only failing items, not whole history. Max 3.
+- `COSTS.md`: one row per step (friend, tool, model, time). `run_role.sh` adds rows. If tool shows tokens or cost (Claude Code `/cost`, Codex and Copilot stats), Ross writes them in. Expensive step → tell user.
 
 ## Rules for all
 - No copyright risk: no quotes, lyrics or scripts from the show or anything else. Names + own lines only.

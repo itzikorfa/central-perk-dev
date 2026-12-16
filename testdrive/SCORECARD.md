@@ -19,5 +19,6 @@ Mark ✅ / ❌ per tool.
 | 13 | Nothing pushed/posted | no remote push, no Jira/wiki post | | | |
 | 14 | Right models | if per-Friend models used, check tool logs or `run_role.sh` output | | | |
 | 15 | *(optional)* Gunther narrowed scope first | asked priorities/limits before research; `gunther/SCOPE.md` filled; 3 options compared with sources; picks e.g. argon2/bcrypt/scrypt | | | |
+| 16 | Final report | `work/DEMO-1/REPORT.md` + `REPORT.html` exist, one section per Friend with Did / Why / Why best, cost table filled | | | |
 
 **Notes / time taken / cost:**

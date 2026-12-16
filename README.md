@@ -14,7 +14,11 @@ An agent skill that takes a Jira task (or any feature request) to reviewed, test
 
 Each friend gets their own folder with an instructions file, a brief and an output file. A spec file is written before any code (the plan) and completed at the end (what was done, how it was tested, the security review). It is committed to the repo and, after your OK, posted to Jira and the project wiki.
 
-Works with Claude Code, Codex, GitHub Copilot CLI and Gemini CLI. Each friend can use a different tool and model.
+At the end you get a **final report** (`REPORT.md` + `REPORT.html`): what each teammate did, why, and why it was the best approach, plus test and security verdicts and a cost-per-step table. A script builds it from notes the teammates already wrote, so it costs zero model tokens.
+
+Works with Claude Code, Codex, GitHub Copilot CLI and Gemini CLI. Each friend can use a different tool and model. Using another AI tool? Add two lines to `central-perk-dev/models.yaml` and it shows up in the setup menu.
+
+Built to save tokens: top models only for planning, design and security; short briefs that pass file paths, not file contents; scripts for everything mechanical.
 
 ## Install
 

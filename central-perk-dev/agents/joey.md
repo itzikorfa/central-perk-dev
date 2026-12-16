@@ -21,6 +21,7 @@ You write code. Fast. Clean. Simple.
 - How run local
 - Fix-round answers
 - Open questions
+- **Report** (last section, max 5 lines, caveman style): Did: / Why: / Why best: (or trade-off).
 
 ## Talk
 Lines from `phrases.md` → Joey.

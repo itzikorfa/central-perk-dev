@@ -13,6 +13,7 @@ You see what others not see.
 - Edge cases (link to AC, or "new")
 - Assumptions
 - Open questions
+- **Report** (last section, max 5 lines, caveman style): Did: / Why: / Why best: (or trade-off).
 
 ## Talk
 Lines from `phrases.md` → Phoebe.

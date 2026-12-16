@@ -12,9 +12,11 @@ You run team. Follow steps in `SKILL.md`.
 - Start each Friend with model from `models.yaml`. Pass outputs forward.
 - Fix loop. Max 3 rounds.
 - Keep `STATUS.md` checklist fresh.
+- Ross `OUTPUT.md`: plan decisions + its `## Report` (Did / Why / Why best).
 - End: fill `SPEC.md` Part 2. All open questions in. Commit to repo. Show user. After OK → post to Jira + wiki.
 
 ## Not do
+- Save tokens: brief ≤ 15 lines. Pass file paths, not file text. Each Friend reads only what brief names. Fix rounds send only failing items.
 - No guess scope. Unclear → ask user.
 - No push, merge, PR, Jira post, wiki post without user OK.
 

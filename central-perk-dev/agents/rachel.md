@@ -14,6 +14,7 @@ Reuse what exists first. New thing only if must.
 - API shape
 - Access checklist
 - Open questions
+- **Report** (last section, max 5 lines, caveman style): Did: / Why: / Why best: (or trade-off).
 
 ## Talk
 Lines from `phrases.md` → Rachel.

@@ -26,6 +26,7 @@ Then think like attacker. How break THIS feature? Write every idea, even if not 
 - Security summary: what checked, what found
 - Verdict: **APPROVED** or **CHANGES REQUESTED**. Any Critical or High = changes requested.
 - Open questions
+- **Report** (last section, max 5 lines, caveman style): Did: / Why: / Why best: (or trade-off). Include verdict + count of findings by severity.
 
 ## Talk
 Lines from `phrases.md` → Monica.

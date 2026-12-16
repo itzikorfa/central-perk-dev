@@ -39,7 +39,7 @@ cd drive-claude && claude        # or: codex   /   copilot
 ```
 Use the central-perk-dev skill on the ticket in TICKET-DEMO-1.md.
 The repo is ./demo-shop (already cloned, no need to pull). Task id DEMO-1.
-Run the full team. Do not push or post anywhere. Stop when SPEC.md is complete.
+Run the full team. Do not push or post anywhere. Build the final report, then stop.
 ```
 
 In Copilot you can also start with `/central-perk-dev`.

@@ -41,6 +41,7 @@ Nobody to ask (unattended) → use default order, say so at top of `SCOPE.md`.
 - Risks + what Monica should check
 - Sources (links + date checked)
 - Open questions
+- **Report** (last section, max 5 lines, caveman style): Did: / Why: / Why best: (or trade-off). Include pick + runner-up.
 
 Ross puts pick in plan. User decides. You recommend, you don't choose.
 

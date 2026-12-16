@@ -8,14 +8,16 @@
 #   scripts/configure.sh planners=claude:top rachel=claude:top builders=openai:standard
 #   Names: groups planners (ross, phoebe, gunther), builders (joey, chandler, monica),
 #          or any single friend (ross, phoebe, gunther, rachel, joey, chandler, monica).
-#   Value: <tool>:<strength>  tool = claude | openai | gemini | copilot
+#   Value: <tool>:<strength>  tool = any name under "cli:" in models.yaml
+#                             (claude | openai | gemini | copilot, or one you added)
 #                             strength = top | standard
 #   Later names win, so "builders=claude:standard monica=claude:top" works.
 set -euo pipefail
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CFG="$SKILL_DIR/models.yaml"
-TOOLS="claude openai gemini copilot"
+# Tools = every name under "cli:" in models.yaml, so a tool you add there shows up here.
+TOOLS=$(sed -n '/^cli:/,/^[A-Za-z]/p' "$CFG" | sed -nE 's/^  ([A-Za-z0-9_-]+):.*/\1/p' | tr '\n' ' ')
 FRIENDS="ross phoebe gunther rachel joey chandler monica"
 
 members() {
@@ -37,19 +39,22 @@ set_friend() {  # friend tool tier
   sed -i.bak -E "s/^(  $1: +)\{[^}]*\}/\1{ provider: $2, tier: $3 }/" "$CFG" && rm -f "$CFG.bak"
 }
 
-current() { grep -E "^  $1:" "$CFG" | sed -E 's/.*provider: *([a-z]+), *tier: *([a-z]+).*/\1:\2/'; }
+current() { grep -E "^  $1:" "$CFG" | sed -E 's/.*provider: *([A-Za-z0-9_-]+), *tier: *([A-Za-z0-9_-]+).*/\1:\2/'; }
 
 ask() {  # label default -> echoes tool:tier
   local label="$1" def="$2" tool tier
   echo >&2
   echo "== $label ==" >&2
-  echo "Which tool? 1) Claude  2) Codex (OpenAI)  3) Gemini  4) GitHub Copilot   [now: ${def%%:*}]" >&2
+  local list=($TOOLS) i=1 menu=""
+  for x in "${list[@]}"; do
+    case "$x" in openai) n="Codex (OpenAI)" ;; copilot) n="GitHub Copilot" ;; claude) n="Claude" ;; gemini) n="Gemini" ;; *) n="$x" ;; esac
+    menu="$menu $i) $n "; i=$((i+1))
+  done
+  echo "Which tool?$menu  [now: ${def%%:*}]" >&2
   read -r -p "> " t
-  case "$t" in
-    1) tool=claude ;; 2) tool=openai ;; 3) tool=gemini ;; 4) tool=copilot ;;
-    "") tool="${def%%:*}" ;;
-    *) echo "Pick 1-4." >&2; exit 1 ;;
-  esac
+  if [ -z "$t" ]; then tool="${def%%:*}"
+  elif [[ "$t" =~ ^[0-9]+$ ]] && [ "$t" -ge 1 ] && [ "$t" -le "${#list[@]}" ]; then tool="${list[$((t-1))]}"
+  else echo "Pick 1-${#list[@]}." >&2; exit 1; fi
   echo "Which strength? 1) top (best, slower, costs more)  2) standard (fast, cheaper)   [now: ${def#*:}]" >&2
   read -r -p "> " s
   case "$s" in
@@ -92,9 +97,9 @@ for f in $FRIENDS; do
   v=$(current "$f"); p="${v%%:*}"; t="${v#*:}"
   m=$(awk -v p="$p" -v t="$t" '
     /^tiers:/ {in_t=1; next}
-    /^[a-z]/ {in_t=0}
+    /^[A-Za-z]/ {in_t=0}
     in_t && $0 ~ "^  "p":" {in_p=1; next}
-    in_t && /^  [a-z]/ {in_p=0}
+    in_t && /^  [A-Za-z0-9]/ {in_p=0}
     in_p && $1 == t":" {v=$2; gsub(/"/,"",v); print v; exit}
   ' "$CFG")
   [ -z "$m" ] && echo "Note: $f uses $p ($t) with no model name set, so $p's default model is used. Set it under tiers in models.yaml to pin one."

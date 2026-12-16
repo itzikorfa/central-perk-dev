@@ -21,18 +21,18 @@ CFG="$SKILL_DIR/models.yaml"
 # Tiny YAML reader for this file's simple layout (no external deps).
 friend_line=$(grep -E "^  $FRIEND:" "$CFG" || true)
 [ -n "$friend_line" ] || { echo "No entry for $FRIEND in models.yaml" >&2; exit 1; }
-provider=$(sed -E 's/.*provider: *([a-z]+).*/\1/' <<<"$friend_line")
-tier=$(sed -E 's/.*tier: *([a-z]+).*/\1/' <<<"$friend_line")
+provider=$(sed -E 's/.*provider: *([A-Za-z0-9_-]+).*/\1/' <<<"$friend_line")
+tier=$(sed -E 's/.*tier: *([A-Za-z0-9_-]+).*/\1/' <<<"$friend_line")
 
 model=$(awk -v p="$provider" -v t="$tier" '
   /^tiers:/ {in_t=1; next}
-  /^[a-z]/ && !/^tiers:/ {in_t=0}
+  /^[A-Za-z]/ && !/^tiers:/ {in_t=0}
   in_t && $0 ~ "^  "p":" {in_p=1; next}
-  in_t && /^  [a-z]/ {in_p=0}
+  in_t && /^  [A-Za-z0-9]/ {in_p=0}
   in_p && $1 == t":" {v=$2; gsub(/"/,"",v); print v; exit}
 ' "$CFG")
 
-cmd=$(grep -E "^  $provider:" <(sed -n '/^cli:/,/^[a-z]/p' "$CFG") | sed -E "s/^  $provider: *//")
+cmd=$(grep -E "^  $provider:" <(sed -n '/^cli:/,/^[A-Za-z]/p' "$CFG") | sed -E "s/^  $provider: *//")
 [ -n "$cmd" ] || { echo "No CLI for provider $provider in models.yaml" >&2; exit 1; }
 
 if [ -n "$model" ]; then
@@ -50,7 +50,8 @@ $(cat "$TASK_DIR/$FRIEND/BRIEF.md")
 
 Task folder: $TASK_DIR (read TASK.md, REPOS.md, and other Friends' OUTPUT.md files there).
 Friends lines: $SKILL_DIR/phrases.md
-Write your results to $TASK_DIR/$FRIEND/OUTPUT.md."
+Write your results to $TASK_DIR/$FRIEND/OUTPUT.md. End it with the short ## Report section (Did / Why / Why best).
+Save tokens: read only the files your brief names. Short output."
 
 echo "Running $FRIEND via: $cmd" >&2
 if [ "${DRY_RUN:-0}" = "1" ]; then
@@ -58,5 +59,12 @@ if [ "${DRY_RUN:-0}" = "1" ]; then
   exit 0
 fi
 cd "$TASK_DIR"
+start=$(date +%s)
+status=0
 # shellcheck disable=SC2086
-$cmd "$prompt"
+$cmd "$prompt" || status=$?
+secs=$(( $(date +%s) - start ))
+n=$(grep -c '^| [0-9]' COSTS.md 2>/dev/null || true)
+step=$(( ${n:-0} + 1 ))
+printf '| %s | %s | %s | %s | %ss | — | — |\n' "$step" "$FRIEND" "$provider" "${model:-default}" "$secs" >> COSTS.md
+exit $status

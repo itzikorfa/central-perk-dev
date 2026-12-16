@@ -17,6 +17,8 @@ tiers:
   gemini:
     top: pro             # Gemini CLI alias -> best Pro model your account has
     standard: flash      # alias -> Flash, fast + cheap
+  # ADD YOUR OWN TOOL: copy a block like this with a new name (e.g. cursor, aider),
+  # set its model names, then add the same name under "cli:" below.
   copilot:
     top: ""              # empty = Copilot default. Run /model in copilot to see your list,
     standard: ""         # then put IDs here (Copilot offers Claude, GPT and other models)
@@ -28,6 +30,8 @@ cli:
   openai: codex exec --model {model} --sandbox workspace-write
   gemini: gemini --model {model} --approval-mode auto_edit -p
   copilot: copilot --model {model} --allow-all-tools -s -p
+  # mytool: mytool --model {model} --prompt      # your own: {model} is filled in, prompt goes last
+  # Then run scripts/configure.sh: your tool shows up in the menu.
 
 friends:
   ross:     { provider: claude, tier: top }       # boss needs best brain
@@ -37,3 +41,6 @@ friends:
   joey:     { provider: claude, tier: standard }  # coding -> Sonnet, fast
   chandler: { provider: claude, tier: standard }  # tests -> Sonnet
   monica:   { provider: claude, tier: top }       # security review -> best brain
+
+# Final report: built by scripts/build_report.py from what Friends already wrote.
+# No model = 0 tokens. If Ross must write any report text himself, use the standard tier.

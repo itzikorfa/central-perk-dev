@@ -25,6 +25,7 @@ fi
 mapfile -t ROLES < <(printf '%s\n' "${ROLES[@]}" | awk '!seen[$0]++')
 
 mkdir -p "$TASK_DIR/repos"
+[ -f "$TASK_DIR/COSTS.md" ] || printf '# Cost per step — %s\n\n| Step | Friend | Tool | Model | Time | Tokens | Cost |\n|---|---|---|---|---|---|---|\n' "$TASK_ID" > "$TASK_DIR/COSTS.md"
 for f in TASK.md REPOS.md STATUS.md; do
   [ -f "$TASK_DIR/$f" ] || printf '# %s — %s\n\n' "${f%.md}" "$TASK_ID" > "$TASK_DIR/$f"
 done
@@ -50,7 +51,7 @@ for role in "${ROLES[@]}"; do
     done
   fi
   [ -f "$dir/BRIEF.md" ]  || printf '# Brief for %s — %s\n\n_Ross fills this in._\n' "$role" "$TASK_ID" > "$dir/BRIEF.md"
-  [ -f "$dir/OUTPUT.md" ] || printf '# %s output — %s\n\n## Open questions\n\n' "$role" "$TASK_ID" > "$dir/OUTPUT.md"
+  [ -f "$dir/OUTPUT.md" ] || printf '# %s output — %s\n\n## Open questions\n\n## Report\n- Did:\n- Why:\n- Why best:\n' "$role" "$TASK_ID" > "$dir/OUTPUT.md"
   echo "- [ ] $role" >> "$TASK_DIR/STATUS.md"
 done
 
