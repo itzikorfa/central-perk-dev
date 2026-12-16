@@ -23,6 +23,9 @@ What and why. 2–3 lines.
 ### Edge cases (from Phoebe)
 -
 
+### Technology choice (from Gunther, if asked)
+Scope + priorities. Options checked. Pick + why. Runner-up. Cost. Sources (date checked).
+
 ### Design (from Rachel, if any)
 UI / API shape / text.
 

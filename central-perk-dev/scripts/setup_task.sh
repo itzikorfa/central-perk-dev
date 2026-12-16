@@ -2,7 +2,8 @@
 # Usage: setup_task.sh <task-id> [roles...]
 # Creates work/<task-id>/ with a folder per character, each holding
 # INSTRUCTIONS.md (from agents/), BRIEF.md and OUTPUT.md.
-# Default roles: all six. Joey, Chandler and Monica are always added.
+# Default roles: all six core Friends. Joey, Chandler and Monica are always added.
+# Gunther (tech scout) only when named, e.g.: setup_task.sh PROJ-1 phoebe gunther
 set -euo pipefail
 
 if [ $# -lt 1 ]; then
@@ -42,6 +43,12 @@ for role in "${ROLES[@]}"; do
   dir="$TASK_DIR/$role"
   mkdir -p "$dir"
   cp "$src" "$dir/INSTRUCTIONS.md"
+  if [ "$role" = gunther ]; then
+    mkdir -p "$dir/research"
+    for f in QUESTIONS SCOPE OPTIONS; do
+      [ -f "$dir/$f.md" ] || printf '# %s — %s\n\n' "$f" "$TASK_ID" > "$dir/$f.md"
+    done
+  fi
   [ -f "$dir/BRIEF.md" ]  || printf '# Brief for %s — %s\n\n_Ross fills this in._\n' "$role" "$TASK_ID" > "$dir/BRIEF.md"
   [ -f "$dir/OUTPUT.md" ] || printf '# %s output — %s\n\n## Open questions\n\n' "$role" "$TASK_ID" > "$dir/OUTPUT.md"
   echo "- [ ] $role" >> "$TASK_DIR/STATUS.md"

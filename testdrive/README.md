@@ -45,6 +45,15 @@ Run the full team. Do not push or post anywhere. Stop when SPEC.md is complete.
 In Copilot you can also start with `/central-perk-dev`.
 To try mixed models, edit `models.yaml` in the installed skill before the run.
 
+### Optional: test Gunther
+Add this line to the prompt:
+
+```
+Also send Gunther to check the best way to store passwords in this project.
+```
+
+Gunther should ask you scope questions first (what matters most, limits, how deep) before any research.
+
 ## 5. Score it
 
 Fill in `SCORECARD.md` for each tool.

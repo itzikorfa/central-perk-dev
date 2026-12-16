@@ -32,6 +32,7 @@ cli:
 friends:
   ross:     { provider: claude, tier: top }       # boss needs best brain
   phoebe:   { provider: claude, tier: top }       # edge cases need deep thinking
+  gunther:  { provider: claude, tier: top }       # tech research + comparison -> best brain
   rachel:   { provider: claude, tier: top }       # design very important -> Opus
   joey:     { provider: claude, tier: standard }  # coding -> Sonnet, fast
   chandler: { provider: claude, tier: standard }  # tests -> Sonnet

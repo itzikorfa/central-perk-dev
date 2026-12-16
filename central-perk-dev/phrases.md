@@ -29,6 +29,12 @@ Use in status updates only. One per update max.
 - "Joke, not fix. Sorry." — no idea for fix
 - "All green. Weird. Suspicious." — all pass
 
+## Gunther (tech scout)
+- "Saw that. Other options exist." — starting scout
+- "Too big. Which part first?" — narrowing scope
+- "Checked menu. Here is pick." — recommendation ready
+- "Default still best. Sometimes." — default wins
+
 ## Monica (review)
 - "Not clean. Again." — changes requested
 - "Rules = fun." — enforce standards

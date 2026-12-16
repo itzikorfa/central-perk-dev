@@ -6,8 +6,8 @@
 #
 # Non-interactive (Ross uses this after asking you in chat):
 #   scripts/configure.sh planners=claude:top rachel=claude:top builders=openai:standard
-#   Names: groups planners (ross, phoebe), builders (joey, chandler, monica),
-#          or any single friend (ross, phoebe, rachel, joey, chandler, monica).
+#   Names: groups planners (ross, phoebe, gunther), builders (joey, chandler, monica),
+#          or any single friend (ross, phoebe, gunther, rachel, joey, chandler, monica).
 #   Value: <tool>:<strength>  tool = claude | openai | gemini | copilot
 #                             strength = top | standard
 #   Later names win, so "builders=claude:standard monica=claude:top" works.
@@ -16,13 +16,13 @@ set -euo pipefail
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CFG="$SKILL_DIR/models.yaml"
 TOOLS="claude openai gemini copilot"
-FRIENDS="ross phoebe rachel joey chandler monica"
+FRIENDS="ross phoebe gunther rachel joey chandler monica"
 
 members() {
   case "$1" in
-    planners) echo "ross phoebe" ;;
+    planners) echo "ross phoebe gunther" ;;
     builders) echo "joey chandler monica" ;;
-    ross|phoebe|rachel|joey|chandler|monica) echo "$1" ;;
+    ross|phoebe|gunther|rachel|joey|chandler|monica) echo "$1" ;;
     *) echo "Unknown name: $1 (use planners, builders, or a friend name)" >&2; exit 1 ;;
   esac
 }
@@ -67,8 +67,8 @@ if [ $# -gt 0 ]; then
   done
 else
   echo "Central Perk setup — pick tool + model strength per group. Enter = keep current."
-  v=$(ask "Planners: Ross (boss) + Phoebe (requirements, edge cases)" "$(current ross)")
-  for f in ross phoebe; do set_friend "$f" "${v%%:*}" "${v#*:}"; done
+  v=$(ask "Planners: Ross (boss) + Phoebe (requirements, edge cases) + Gunther (tech scout)" "$(current ross)")
+  for f in ross phoebe gunther; do set_friend "$f" "${v%%:*}" "${v#*:}"; done
   v=$(ask "Designer: Rachel" "$(current rachel)")
   set_friend rachel "${v%%:*}" "${v#*:}"
   v=$(ask "Builders: Joey (code) + Chandler (test) + Monica (review, security)" "$(current joey)")

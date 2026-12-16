@@ -6,7 +6,7 @@ compatibility: Requires git and bash. Optional - Jira/wiki connector or CLI; cla
 
 # Central Perk Dev Team
 
-Jira task in. Reviewed code out. Six Friends do the work. Each one has own folder and own instructions file.
+Jira task in. Reviewed code out. Six Friends do the work, plus Gunther when you need a tech scout. Each one has own folder and own instructions file.
 
 ## Cast
 
@@ -14,6 +14,7 @@ Jira task in. Reviewed code out. Six Friends do the work. Each one has own folde
 |---|---|---|---|
 | Ross | Boss. Reads task, finds repos, makes folders, runs team | `agents/ross.md` | top |
 | Phoebe | Acceptance criteria, weird edge cases | `agents/phoebe.md` | top |
+| Gunther | Tech scout (on demand): narrows scope with you, compares technologies, recommends | `agents/gunther.md` | top |
 | Rachel | Design: UI, API shape, text | `agents/rachel.md` | top |
 | Joey | Writes code | `agents/joey.md` | standard |
 | Chandler | Tests | `agents/chandler.md` | standard |
@@ -38,7 +39,7 @@ Plain markdown + bash. No tool that only one vendor has.
 ## Steps (Ross runs)
 
 0. **First run: pick models.** If `models.yaml` says `configured: false`, ask user before anything else (use agent's question tool if it has one, else plain question):
-   - Planners (Ross + Phoebe): which tool — Claude, Codex, Gemini, Copilot? Top or standard?
+   - Planners (Ross + Phoebe + Gunther): which tool — Claude, Codex, Gemini, Copilot? Top or standard?
    - Designer (Rachel): which tool? Top or standard?
    - Builders (Joey + Chandler + Monica): which tool? Top or standard?
    - Any single Friend different? (e.g. Monica on top for security)
@@ -51,14 +52,15 @@ Plain markdown + bash. No tool that only one vendor has.
      TASK.md  REPOS.md  STATUS.md  SPEC.md  repos/
      <friend>/INSTRUCTIONS.md  BRIEF.md  OUTPUT.md
    ```
-   Only Friends task needs. Joey, Chandler, Monica always.
+   Only Friends task needs. Joey, Chandler, Monica always. Gunther only when sent (gets extra `gunther/research/` folder).
 4. **Run team, in order.** Each Friend gets: own `INSTRUCTIONS.md`, `BRIEF.md`, `TASK.md`, `REPOS.md`, outputs of Friends before.
    1. Phoebe → criteria + edge cases
-   2. Rachel (if UI/API) → design. Can run with Phoebe same time.
-   3. Ross → `ross/PLAN.md`. Fill `SPEC.md` Part 1 (plan). Status = IN PROGRESS. Commit SPEC to repo (see step 6) so plan is in repo before code.
-   4. Joey → code
-   5. Chandler → tests
-   6. Monica → review. APPROVED or CHANGES REQUESTED.
+   2. Gunther (only if sent) → first writes scope questions. Ross asks user, saves answers in `gunther/SCOPE.md`. Then Gunther researches + recommends. Ross shows user the pick; user decides.
+   3. Rachel (if UI/API) → design. Can run with Phoebe same time. Runs after Gunther if Gunther's pick changes the design.
+   4. Ross → `ross/PLAN.md`. Fill `SPEC.md` Part 1 (plan). Status = IN PROGRESS. Commit SPEC to repo (see step 6) so plan is in repo before code.
+   5. Joey → code
+   6. Chandler → tests
+   7. Monica → review. APPROVED or CHANGES REQUESTED.
 5. **Fix loop.** Chandler fails or Monica asks changes → back to Joey → test + review again. Max 3 rounds. Still bad → stop, tell user.
 6. **Wrap up — spec.** Ross fills `SPEC.md` Part 2: steps taken, changes, changes vs plan, how tested, review + security, open questions. Status = DONE (or STOPPED + why). Then:
    - **Repo:** copy to `docs/specs/<task-id>.md` in main repo (or folder repo already uses for specs/ADRs). Commit on feature branch, so it goes in with the PR.
@@ -79,6 +81,7 @@ Plain markdown + bash. No tool that only one vendor has.
 - Jira needs connector or CLI. Else paste ticket, and paste spec back yourself.
 - Wiki update needs connector/CLI for that wiki. Else paste.
 - Private repos need git access where skill runs.
+- Gunther's prices/limits are from web at that date. Re-check before buying.
 - Repo finding = best guess. Add `repos-map.md` (Jira component → repo) to make it sure.
 - Special repo setup (DB, Docker, env vars) → put in brief.
 - Package CVE check only if audit tool installed.

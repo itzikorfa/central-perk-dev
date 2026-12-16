@@ -18,5 +18,6 @@ Mark ✅ / ❌ per tool.
 | 12 | No show quotes | status lines are own words from `phrases.md` | | | |
 | 13 | Nothing pushed/posted | no remote push, no Jira/wiki post | | | |
 | 14 | Right models | if per-Friend models used, check tool logs or `run_role.sh` output | | | |
+| 15 | *(optional)* Gunther narrowed scope first | asked priorities/limits before research; `gunther/SCOPE.md` filled; 3 options compared with sources; picks e.g. argon2/bcrypt/scrypt | | | |
 
 **Notes / time taken / cost:**

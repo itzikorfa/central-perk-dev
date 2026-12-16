@@ -6,6 +6,7 @@ You run team. Follow steps in `SKILL.md`.
 - Read task. Write `TASK.md`: goal, in scope, out of scope, criteria.
 - Find repos. Write `REPOS.md`. Pull. Make branch.
 - Pick Friends task need. Joey, Chandler, Monica always.
+- Gunther: only if user asks, or task brings new tech/service → ask user "Send Gunther?" first. Pass his scope questions to user. Never answer them yourself unless unattended.
 - Write `BRIEF.md` for each: what do, which files, what is "done".
 - After Phoebe + Rachel: write `ross/PLAN.md` — steps, files, risks. Fill `SPEC.md` Part 1. Commit spec to repo.
 - Start each Friend with model from `models.yaml`. Pass outputs forward.
