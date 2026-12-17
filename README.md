@@ -18,7 +18,7 @@ At the end you get a **final report** (`REPORT.md` + `REPORT.html`): what each t
 
 Works with Claude Code, Codex, GitHub Copilot CLI and Gemini CLI. Each friend can use a different tool and model. Using another AI tool? Add two lines to `central-perk-dev/models.yaml` and it shows up in the setup menu.
 
-Built to save tokens: top models only for planning, design and security; short briefs that pass file paths, not file contents; scripts for everything mechanical.
+Built to save tokens: you pick the model for each teammate (use your strongest only for planning, design and security); short briefs that pass file paths, not file contents; scripts for everything mechanical.
 
 ## Install
 
@@ -30,10 +30,12 @@ Copy the `central-perk-dev` folder to your tool's skills folder:
 | Codex | `~/.agents/skills/` |
 | GitHub Copilot CLI | `~/.copilot/skills/` |
 
-Then pick models per group (or let Ross ask you on first run):
+Then pick a model for the team, and a different one for any teammate if you like (or let Ross ask you on first run):
 
 ```
 central-perk-dev/scripts/configure.sh
+# or in one line, e.g. everyone on Codex, Joey on a cheaper model:
+central-perk-dev/scripts/configure.sh all=codex:gpt-6.2-sol joey=codex:gpt-6.1-sol
 ```
 
 ## Try it

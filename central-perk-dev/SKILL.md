@@ -10,27 +10,29 @@ Jira task in. Reviewed code out. Six Friends do the work, plus Gunther when you 
 
 ## Cast
 
-| Friend | Job | File | Model tier |
+| Friend | Job | File | Model |
 |---|---|---|---|
-| Ross | Boss. Reads task, finds repos, makes folders, runs team | `agents/ross.md` | top |
-| Phoebe | Acceptance criteria, weird edge cases | `agents/phoebe.md` | top |
-| Gunther | Tech scout (on demand): narrows scope with you, compares technologies, recommends | `agents/gunther.md` | top |
-| Rachel | Design: UI, API shape, text | `agents/rachel.md` | top |
-| Joey | Writes code | `agents/joey.md` | standard |
-| Chandler | Tests | `agents/chandler.md` | standard |
-| Monica | Code review + security review | `agents/monica.md` | top |
+| Ross | Boss. Reads task, finds repos, makes folders, runs team | `agents/ross.md` | you pick |
+| Phoebe | Acceptance criteria, weird edge cases | `agents/phoebe.md` | you pick |
+| Gunther | Tech scout (on demand): narrows scope with you, compares technologies, recommends | `agents/gunther.md` | you pick |
+| Rachel | Design: UI, API shape, text | `agents/rachel.md` | you pick |
+| Joey | Writes code | `agents/joey.md` | you pick |
+| Chandler | Tests | `agents/chandler.md` | you pick |
+| Monica | Code review + security review | `agents/monica.md` | you pick |
 
-Tiers above = defaults. Tiers map to real models in `models.yaml`. Change with `scripts/configure.sh` (asks you, per group).
+Each Friend = one line in `models.yaml`: tool + model. User picks. Change anytime with `scripts/configure.sh`.
 Team lines live in `phrases.md`. Own words only. Never quote show scripts or songs.
 One spec file per task: `SPEC.md`, from `templates/SPEC.md`. Plan at start, what was done at end.
 
 ## Works with any agent
 
 Plain markdown + bash. No tool that only one vendor has.
-- **Claude Code:** spawn each Friend as subagent. Pass model from `models.yaml` (`opus` / `sonnet`).
+- **Host = the AI tool you run in right now** (Claude Code, Codex, Copilot CLI, Gemini CLI, other). You know which one you are. Say its name and use its models. In Codex never say "Claude"; in Copilot say Copilot; etc. Defaults, questions, examples, cost tips: all for the host. Other tools only if user picks them.
+  - Name key in `models.yaml`: Claude Code = `claude`, Codex = `openai` (`codex` also works), Copilot CLI = `copilot`, Gemini CLI = `gemini`.
+- **Host can spawn subagents with model choice** (e.g. Claude Code): spawn each Friend as subagent, model from `models.yaml`.
 - **Codex, Copilot, Gemini CLI, others:** if agent can spawn subagents with model choice, do same. If not, run `scripts/run_role.sh <task-id> <friend>` — it calls the CLI set in `models.yaml` with right model. If no CLI there either, Ross plays each Friend himself, one by one, reading their file.
 - Mixing is fine: Ross in Claude, Joey in Codex. `models.yaml` decides.
-- **Add your own AI tool:** in `models.yaml` add a block under `tiers:` and one line under `cli:` with the same name (`{model}` gets filled, prompt goes last). Run `scripts/configure.sh` — it shows in the menu. Nothing else to change.
+- **Add your own AI tool:** in `models.yaml` add one line under `cli:` (`{model}` gets filled, prompt goes last) and one under `models:` with the same name. Run `scripts/configure.sh` — it shows in the menu. Nothing else to change.
 - Follows open Agent Skills format (agentskills.io). Install = copy this folder:
   - Claude Code: `.claude/skills/central-perk-dev/` (repo) or `~/.claude/skills/`
   - Codex: `.agents/skills/central-perk-dev/` (repo) or `~/.agents/skills/`
@@ -39,12 +41,13 @@ Plain markdown + bash. No tool that only one vendor has.
 
 ## Steps (Ross runs)
 
-0. **First run: pick models.** If `models.yaml` says `configured: false`, ask user before anything else (use agent's question tool if it has one, else plain question):
-   - Planners (Ross + Phoebe + Gunther): which tool — Claude, Codex, Gemini, Copilot? Top or standard?
-   - Designer (Rachel): which tool? Top or standard?
-   - Builders (Joey + Chandler + Monica): which tool? Top or standard?
-   - Any single Friend different? (e.g. Monica on top for security)
-   Show current values as default. Then run `scripts/configure.sh planners=<tool>:<tier> rachel=<tool>:<tier> builders=<tool>:<tier> [friend=<tool>:<tier>]`. It saves and sets `configured: true`. User can also run `scripts/configure.sh` alone anytime to change.
+0. **First run: pick models.** If `models.yaml` says `configured: false`, ask user before anything else (host's question tool if it has one, else plain question). Two questions, no more:
+   1. "Which model for the team?" Options: host's models from `models.yaml` `models:` (host listed first), "host default", or type any model name. Other tools only if user asks.
+   2. "Different model for any Friend?" Show the 7 Friends with what they get now. Add one tip line: strongest model pays off for Ross, Phoebe, Gunther, Rachel, Monica; cheaper fine for Joey, Chandler. User names Friend + model, or says no.
+   Then run `scripts/configure.sh all=<tool>:<model> [<friend>=<tool>:<model> ...]` (model left out = tool default). It saves and sets `configured: true`.
+   - Host has no model list (e.g. Copilot) → tell user to run `/model` in host and pick a name, or keep host default.
+   - Already `configured: true` but Friends on a tool that is not the host → say so once, ask "Keep, or move to <host>?".
+   - User can run `scripts/configure.sh` alone anytime to change.
 1. **Get task.** Jira key/link → fetch with Jira connector/CLI if have one. No access → ask user to paste ticket. Task id = Jira key (`PROJ-123`) or short slug.
 2. **Find repos.** User named them → use. Else search ticket text for service names, components, paths; grep known repos. Make ranked list, one-line reason each. Not sure → ask user. Clone/pull into `work/<task-id>/repos/`. Make branch `feature/<task-id>`.
 3. **Make folders.** Run `scripts/setup_task.sh <task-id> [friends...]`. Makes:
@@ -72,9 +75,18 @@ Plain markdown + bash. No tool that only one vendor has.
    - Also give PR title + text. No push, no PR without user OK.
 7. **Final report (ask first: "Want final report, MD + HTML?" — unattended → yes, it's free).** Run `scripts/build_report.py <task-id>`. Makes `REPORT.md` + `REPORT.html` in task folder: per Friend what they did, why, why best; verdicts; cost per step; open questions. Built by script from each Friend's `## Report` section → 0 model tokens. Never write the report with a model. Copy both next to spec in repo if user wants (`docs/specs/<task-id>-report.*`).
 
+## Stay on track (long tasks)
+Long tasks fill the context. Then Friends get dropped and questions get lost. Rules:
+- **`STATUS.md` is the memory.** Ross updates its top block after every step: `Now:`, `Next:`, `Waiting on user:`, `Fix round:`. Anyone resuming (after compact, new session, other tool) reads `STATUS.md` first and carries on from `Next:`.
+- **User asks something mid-task → Ross answers first,** in plain words, then says which step comes next and continues. Never skip a question. Never go quiet. Question waiting on user → it is in `Waiting on user:` and in the message, and Ross stops and waits.
+- **Every message during a task says who talks** (`Ross:`, `Phoebe:`...) and ends with a short status: done / next / waiting.
+- **Compact at checkpoints.** Ross saves `STATUS.md`, then compacts (or asks user to run it if host only lets user): after planning (step 4.4), after each fix round, after every 3 Friend steps, and any time context is over ~60% full or long tool output came in. Command per host: Claude Code `/compact`, Codex `/compact`, Copilot CLI `/compact`, Gemini CLI `/compress`, others: their own. After compact: read `STATUS.md`, `SPEC.md` Part 1, the next Friend's `BRIEF.md`. Nothing else.
+- Friends as subagents/CLI runs keep their own context: main chat gets back only "done, see OUTPUT.md" + verdict. Never paste whole outputs into chat.
+- Ross playing all Friends himself (no subagents, no CLI) → compact more: after every Friend.
+
 ## Save tokens (cost first, no gimmicks)
 - Report + HTML = script, 0 tokens. Folders, spec skeleton, cost log = scripts, 0 tokens.
-- Top model only where it pays: planning, design, security. Standard for code, tests, anything mechanical.
+- Suggest strongest model only where it pays: planning, design, security. Cheaper for code, tests, anything mechanical. User decides.
 - Briefs ≤ 15 lines. Pass file paths, not file text. Each Friend reads only files its brief names.
 - `OUTPUT.md` ≤ 60 lines. `## Report` ≤ 5 lines. Caveman style everywhere.
 - Skip Rachel without UI/API change. Gunther only when sent.

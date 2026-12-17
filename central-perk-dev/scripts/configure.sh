@@ -1,89 +1,85 @@
 #!/usr/bin/env bash
-# Pick which tool + model each Friend uses. Writes models.yaml.
+# Pick the AI tool + model for each Friend. Writes "friends:" in models.yaml.
 #
-# Interactive (run once after install):
+# Interactive:
 #   scripts/configure.sh
 #
 # Non-interactive (Ross uses this after asking you in chat):
-#   scripts/configure.sh planners=claude:top rachel=claude:top builders=openai:standard
-#   Names: groups planners (ross, phoebe, gunther), builders (joey, chandler, monica),
-#          or any single friend (ross, phoebe, gunther, rachel, joey, chandler, monica).
-#   Value: <tool>:<strength>  tool = any name under "cli:" in models.yaml
-#                             (claude | openai | gemini | copilot, or one you added)
-#                             strength = top | standard
-#   Later names win, so "builders=claude:standard monica=claude:top" works.
+#   scripts/configure.sh all=openai:gpt-6.1-sol monica=openai:gpt-6.2-sol
+#   Name : all, or one friend (ross phoebe gunther rachel joey chandler monica)
+#   Value: <tool>:<model>  or just <tool> (= that tool's default model)
+#          tool = a name under "cli:" in models.yaml (claude, openai/codex, gemini, copilot, or yours)
+#          model = any name your tool accepts
+#   Later names win, so "all=... monica=..." sets everyone, then Monica.
 set -euo pipefail
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CFG="$SKILL_DIR/models.yaml"
-# Tools = every name under "cli:" in models.yaml, so a tool you add there shows up here.
 TOOLS=$(sed -n '/^cli:/,/^[A-Za-z]/p' "$CFG" | sed -nE 's/^  ([A-Za-z0-9_-]+):.*/\1/p' | tr '\n' ' ')
 FRIENDS="ross phoebe gunther rachel joey chandler monica"
 
-members() {
+alias_tool() {  # names people use -> key under "cli:"
   case "$1" in
-    planners) echo "ross phoebe gunther" ;;
-    builders) echo "joey chandler monica" ;;
-    ross|phoebe|gunther|rachel|joey|chandler|monica) echo "$1" ;;
-    *) echo "Unknown name: $1 (use planners, builders, or a friend name)" >&2; exit 1 ;;
+    codex|gpt|chatgpt) echo openai ;; claude-code|claudecode) echo claude ;;
+    gemini-cli|antigravity) echo gemini ;; copilot-cli|github-copilot) echo copilot ;;
+    *) echo "$1" ;;
   esac
 }
-
-check() {
-  local tool="${1%%:*}" tier="${1#*:}"
-  [[ " $TOOLS " == *" $tool "* ]] || { echo "Unknown tool: $tool (use: $TOOLS)" >&2; exit 1; }
-  [[ "$tier" == top || "$tier" == standard ]] || { echo "Unknown strength: $tier (use top or standard)" >&2; exit 1; }
+check_tool() { [[ " $TOOLS " == *" $1 "* ]] || { echo "Unknown tool: $1 (use: $TOOLS)" >&2; exit 1; }; }
+suggestions() { sed -n '/^models:/,/^[A-Za-z]/p' "$CFG" | sed -nE "s/^  $1:([^#]*).*/\1/p"; }
+set_friend() {  # friend tool model
+  [[ "$3" =~ ^[A-Za-z0-9._:/-]*$ ]] || { echo "Odd model name: $3" >&2; exit 1; }
+  sed -i.bak -E "s|^(  $1: +)\{[^}]*\}|\1{ tool: $2, model: \"$3\" }|" "$CFG" && rm -f "$CFG.bak"
 }
+current() { grep -E "^  $1:" "$CFG" | sed -E 's/.*tool: *([A-Za-z0-9_-]+), *model: *"?([^" }]*)"?.*/\1:\2/'; }
 
-set_friend() {  # friend tool tier
-  sed -i.bak -E "s/^(  $1: +)\{[^}]*\}/\1{ provider: $2, tier: $3 }/" "$CFG" && rm -f "$CFG.bak"
-}
-
-current() { grep -E "^  $1:" "$CFG" | sed -E 's/.*provider: *([A-Za-z0-9_-]+), *tier: *([A-Za-z0-9_-]+).*/\1:\2/'; }
-
-ask() {  # label default -> echoes tool:tier
-  local label="$1" def="$2" tool tier
-  echo >&2
-  echo "== $label ==" >&2
-  local list=($TOOLS) i=1 menu=""
+ask_tool() {  # default -> tool
+  local list=($TOOLS) i=1 menu="" t n
   for x in "${list[@]}"; do
-    case "$x" in openai) n="Codex (OpenAI)" ;; copilot) n="GitHub Copilot" ;; claude) n="Claude" ;; gemini) n="Gemini" ;; *) n="$x" ;; esac
+    case "$x" in openai) n="Codex" ;; copilot) n="Copilot" ;; claude) n="Claude Code" ;; gemini) n="Gemini" ;; *) n="$x" ;; esac
     menu="$menu $i) $n "; i=$((i+1))
   done
-  echo "Which tool?$menu  [now: ${def%%:*}]" >&2
+  echo "Which tool?$menu  [Enter = $1]" >&2
   read -r -p "> " t
-  if [ -z "$t" ]; then tool="${def%%:*}"
-  elif [[ "$t" =~ ^[0-9]+$ ]] && [ "$t" -ge 1 ] && [ "$t" -le "${#list[@]}" ]; then tool="${list[$((t-1))]}"
-  else echo "Pick 1-${#list[@]}." >&2; exit 1; fi
-  echo "Which strength? 1) top (best, slower, costs more)  2) standard (fast, cheaper)   [now: ${def#*:}]" >&2
-  read -r -p "> " s
-  case "$s" in
-    1) tier=top ;; 2) tier=standard ;; "") tier="${def#*:}" ;;
-    *) echo "Pick 1-2." >&2; exit 1 ;;
-  esac
-  echo "$tool:$tier"
+  if [ -z "$t" ]; then echo "$1"
+  elif [[ "$t" =~ ^[0-9]+$ ]] && [ "$t" -ge 1 ] && [ "$t" -le "${#list[@]}" ]; then echo "${list[$((t-1))]}"
+  else t=$(alias_tool "$t"); check_tool "$t"; echo "$t"; fi
+}
+
+ask_model() {  # tool default -> model ("" = tool default)
+  local list=($(suggestions "$1")) i=1 menu="" m
+  for x in "${list[@]}"; do menu="$menu $i) $x "; i=$((i+1)); done
+  echo "Which model?$menu  or type any name  [Enter = ${2:-tool default}]" >&2
+  read -r -p "> " m
+  if [ -z "$m" ]; then echo "$2"
+  elif [[ "$m" =~ ^[0-9]+$ ]] && [ "$m" -ge 1 ] && [ "$m" -le "${#list[@]}" ]; then echo "${list[$((m-1))]}"
+  else echo "$m"; fi
 }
 
 if [ $# -gt 0 ]; then
   for arg in "$@"; do
     name="${arg%%=*}"; val="${arg#*=}"
-    check "$val"
-    for f in $(members "$name"); do set_friend "$f" "${val%%:*}" "${val#*:}"; done
+    tool=$(alias_tool "${val%%:*}"); model=""; [[ "$val" == *:* ]] && model="${val#*:}"
+    check_tool "$tool"
+    case "$name" in
+      all|host) for f in $FRIENDS; do set_friend "$f" "$tool" "$model"; done ;;
+      ross|phoebe|gunther|rachel|joey|chandler|monica) set_friend "$name" "$tool" "$model" ;;
+      *) echo "Unknown name: $name (use all or a friend name)" >&2; exit 1 ;;
+    esac
   done
 else
-  echo "Central Perk setup — pick tool + model strength per group. Enter = keep current."
-  v=$(ask "Planners: Ross (boss) + Phoebe (requirements, edge cases) + Gunther (tech scout)" "$(current ross)")
-  for f in ross phoebe gunther; do set_friend "$f" "${v%%:*}" "${v#*:}"; done
-  v=$(ask "Designer: Rachel" "$(current rachel)")
-  set_friend rachel "${v%%:*}" "${v#*:}"
-  v=$(ask "Builders: Joey (code) + Chandler (test) + Monica (review, security)" "$(current joey)")
-  for f in joey chandler monica; do set_friend "$f" "${v%%:*}" "${v#*:}"; done
+  echo "Central Perk setup. Enter = keep what is shown."
+  echo; echo "== Whole team ==" >&2
+  d=$(current ross); tool=$(ask_tool "${d%%:*}"); model=$(ask_model "$tool" "")
+  for f in $FRIENDS; do set_friend "$f" "$tool" "$model"; done
   echo >&2
-  read -r -p "Change one friend on their own (e.g. monica)? Name or Enter to finish: " one
+  echo "Tip: strongest model pays off for Ross, Phoebe, Gunther, Rachel, Monica; cheaper is fine for Joey, Chandler." >&2
+  read -r -p "Change one Friend (e.g. joey)? Name or Enter to finish: " one
   while [ -n "$one" ]; do
-    members "$one" >/dev/null
-    v=$(ask "$one" "$(current "$one")")
-    set_friend "$one" "${v%%:*}" "${v#*:}"
+    [[ " $FRIENDS " == *" $one "* ]] || { echo "Unknown friend: $one" >&2; exit 1; }
+    d=$(current "$one"); echo "== $one ==" >&2
+    t=$(ask_tool "${d%%:*}"); m=$(ask_model "$t" "${d#*:}")
+    set_friend "$one" "$t" "$m"
     read -r -p "Another? Name or Enter to finish: " one
   done
 fi
@@ -92,16 +88,5 @@ sed -i.bak -E 's/^configured: .*/configured: true/' "$CFG" && rm -f "$CFG.bak"
 
 echo
 echo "Saved to models.yaml:"
-for f in $FRIENDS; do printf '  %-9s %s\n' "$f" "$(current "$f")"; done
-for f in $FRIENDS; do
-  v=$(current "$f"); p="${v%%:*}"; t="${v#*:}"
-  m=$(awk -v p="$p" -v t="$t" '
-    /^tiers:/ {in_t=1; next}
-    /^[A-Za-z]/ {in_t=0}
-    in_t && $0 ~ "^  "p":" {in_p=1; next}
-    in_t && /^  [A-Za-z0-9]/ {in_p=0}
-    in_p && $1 == t":" {v=$2; gsub(/"/,"",v); print v; exit}
-  ' "$CFG")
-  [ -z "$m" ] && echo "Note: $f uses $p ($t) with no model name set, so $p's default model is used. Set it under tiers in models.yaml to pin one."
-done
+for f in $FRIENDS; do v=$(current "$f"); m="${v#*:}"; printf '  %-9s %-8s %s\n' "$f" "${v%%:*}" "${m:-(tool default)}"; done
 exit 0

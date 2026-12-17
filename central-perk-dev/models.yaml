@@ -1,46 +1,37 @@
-# Which model each Friend uses.
-# Pick "provider" per Friend. Tier picks model for that provider.
-# Empty model = CLI default. Checked Dec 2026 — models change, update here.
-# Easiest: run scripts/configure.sh. It asks you and fills in "friends" below.
+# Which AI tool + model each Friend uses. One line per Friend, at the bottom.
+# Easiest: scripts/configure.sh (asks you), or edit "friends:" by hand.
+# model: "" = the tool's own default model.
 
-# false = Ross asks you on first run which tool/model each group uses.
+# false = on first run Ross asks you which model each Friend uses.
 configured: false
 
-tiers:
-  claude:
-    top: opus            # Claude Code alias -> newest Opus
-    standard: sonnet     # alias -> newest Sonnet
-  openai:
-    top: gpt-6.2-sol     # strong coding model (ID from Codex docs)
-    standard: gpt-6.1-sol  # cheaper, Codex CLI default
-    # Harder reasoning: GPT-6.2 Astra. Check exact ID in your Codex /model list first.
-  gemini:
-    top: pro             # Gemini CLI alias -> best Pro model your account has
-    standard: flash      # alias -> Flash, fast + cheap
-  # ADD YOUR OWN TOOL: copy a block like this with a new name (e.g. cursor, aider),
-  # set its model names, then add the same name under "cli:" below.
-  copilot:
-    top: ""              # empty = Copilot default. Run /model in copilot to see your list,
-    standard: ""         # then put IDs here (Copilot offers Claude, GPT and other models)
+# Suggestions shown in the menu. Any model name your tool accepts works, listed here or not.
+# Models change: update this list when new ones come out (checked Dec 2026).
+models:
+  claude: opus sonnet haiku                # Claude Code aliases -> newest of each
+  openai: gpt-6.2-sol gpt-6.1-sol          # Codex. gpt-6.2-sol = recommended (runs at medium reasoning, see cli:)
+  gemini: pro flash                        # Gemini CLI aliases
+  copilot:                                 # run /model in copilot and add the names you see
 
-# CLI used by scripts/run_role.sh when agent cannot spawn subagents itself.
+# How scripts/run_role.sh starts a Friend when your agent cannot spawn subagents itself.
 # Each lets the Friend edit files in the task folder, nothing more.
+# ADD YOUR OWN TOOL: one line here + one line under "models:" with the same name.
 cli:
   claude: claude --model {model} --permission-mode acceptEdits -p
-  openai: codex exec --model {model} --sandbox workspace-write
+  openai: codex exec --model {model} -c model_reasoning_effort=medium --sandbox workspace-write
   gemini: gemini --model {model} --approval-mode auto_edit -p
   copilot: copilot --model {model} --allow-all-tools -s -p
-  # mytool: mytool --model {model} --prompt      # your own: {model} is filled in, prompt goes last
-  # Then run scripts/configure.sh: your tool shows up in the menu.
+  # mytool: mytool --model {model} --prompt      # {model} is filled in, prompt goes last
 
+# Placeholder until configured. Tip: strongest model pays off for Ross, Phoebe, Gunther,
+# Rachel, Monica (planning, design, security); a cheaper one is fine for Joey + Chandler.
 friends:
-  ross:     { provider: claude, tier: top }       # boss needs best brain
-  phoebe:   { provider: claude, tier: top }       # edge cases need deep thinking
-  gunther:  { provider: claude, tier: top }       # tech research + comparison -> best brain
-  rachel:   { provider: claude, tier: top }       # design very important -> Opus
-  joey:     { provider: claude, tier: standard }  # coding -> Sonnet, fast
-  chandler: { provider: claude, tier: standard }  # tests -> Sonnet
-  monica:   { provider: claude, tier: top }       # security review -> best brain
+  ross:     { tool: claude, model: "" }
+  phoebe:   { tool: claude, model: "" }
+  gunther:  { tool: claude, model: "" }
+  rachel:   { tool: claude, model: "" }
+  joey:     { tool: claude, model: "" }
+  chandler: { tool: claude, model: "" }
+  monica:   { tool: claude, model: "" }
 
-# Final report: built by scripts/build_report.py from what Friends already wrote.
-# No model = 0 tokens. If Ross must write any report text himself, use the standard tier.
+# Final report: built by scripts/build_report.py from what Friends already wrote. 0 tokens.

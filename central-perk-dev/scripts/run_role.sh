@@ -21,16 +21,8 @@ CFG="$SKILL_DIR/models.yaml"
 # Tiny YAML reader for this file's simple layout (no external deps).
 friend_line=$(grep -E "^  $FRIEND:" "$CFG" || true)
 [ -n "$friend_line" ] || { echo "No entry for $FRIEND in models.yaml" >&2; exit 1; }
-provider=$(sed -E 's/.*provider: *([A-Za-z0-9_-]+).*/\1/' <<<"$friend_line")
-tier=$(sed -E 's/.*tier: *([A-Za-z0-9_-]+).*/\1/' <<<"$friend_line")
-
-model=$(awk -v p="$provider" -v t="$tier" '
-  /^tiers:/ {in_t=1; next}
-  /^[A-Za-z]/ && !/^tiers:/ {in_t=0}
-  in_t && $0 ~ "^  "p":" {in_p=1; next}
-  in_t && /^  [A-Za-z0-9]/ {in_p=0}
-  in_p && $1 == t":" {v=$2; gsub(/"/,"",v); print v; exit}
-' "$CFG")
+provider=$(sed -E 's/.*tool: *([A-Za-z0-9_-]+).*/\1/' <<<"$friend_line")
+model=$(sed -nE 's/.*model: *"?([^" }]*)"?.*/\1/p' <<<"$friend_line")
 
 cmd=$(grep -E "^  $provider:" <(sed -n '/^cli:/,/^[A-Za-z]/p' "$CFG") | sed -E "s/^  $provider: *//")
 [ -n "$cmd" ] || { echo "No CLI for provider $provider in models.yaml" >&2; exit 1; }

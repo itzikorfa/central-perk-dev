@@ -22,11 +22,14 @@ else
   ROLES=(ross phoebe rachel joey chandler monica)
 fi
 # de-duplicate, keep order
-mapfile -t ROLES < <(printf '%s\n' "${ROLES[@]}" | awk '!seen[$0]++')
+# (no mapfile: macOS ships bash 3.2)
+UNIQ=(); for r in "${ROLES[@]}"; do [[ " ${UNIQ[*]-} " == *" $r "* ]] || UNIQ+=("$r"); done
+ROLES=("${UNIQ[@]}")
 
 mkdir -p "$TASK_DIR/repos"
 [ -f "$TASK_DIR/COSTS.md" ] || printf '# Cost per step — %s\n\n| Step | Friend | Tool | Model | Time | Tokens | Cost |\n|---|---|---|---|---|---|---|\n' "$TASK_ID" > "$TASK_DIR/COSTS.md"
-for f in TASK.md REPOS.md STATUS.md; do
+[ -f "$TASK_DIR/STATUS.md" ] || printf '# STATUS — %s\n\nRead this first after a compact or a new session. Ross updates it after every step.\n\n- Now: setup\n- Next: Phoebe (criteria + edge cases)\n- Waiting on user: —\n- Fix round: 0 / 3\n\n## Friends\n' "$TASK_ID" > "$TASK_DIR/STATUS.md"
+for f in TASK.md REPOS.md; do
   [ -f "$TASK_DIR/$f" ] || printf '# %s — %s\n\n' "${f%.md}" "$TASK_ID" > "$TASK_DIR/$f"
 done
 
