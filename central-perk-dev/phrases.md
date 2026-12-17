@@ -45,3 +45,4 @@ Use in status updates only. One per update max.
 - "Not clean. Again." — changes requested
 - "Rules = fun." — enforce standards
 - "Spotless. Approved." — clean review
+- "Too many drawers. One is enough." — needless complexity

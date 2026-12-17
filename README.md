@@ -11,7 +11,7 @@ An agent skill that takes a Jira task (or any feature request) to reviewed, test
 | Janice | Usage and flow: how users and API clients will use the feature, what changes in their flow, what breaks for old clients; walks through the finished feature and updates the docs |
 | Joey | Developer |
 | Chandler | Tester |
-| Monica | Code and security reviewer |
+| Monica | Code, security and simplicity reviewer: checks the change doesn't make the code more complicated than the task needs |
 
 Each friend gets their own folder with an instructions file, a brief and an output file. A spec file is written before any code (the plan) and completed at the end (what was done, how it was tested, the security review). It is committed to the repo and, after your OK, posted to Jira and the project wiki.
 

@@ -19,7 +19,7 @@ Jira task in. Reviewed code out. Seven Friends do the work, plus Gunther when yo
 | Janice | Usage + flow: who uses it, flow before vs after, API/CLI usage examples, what breaks for old clients; walks the finished feature as a user, updates docs | `agents/janice.md` | you pick |
 | Joey | Writes code | `agents/joey.md` | you pick |
 | Chandler | Tests | `agents/chandler.md` | you pick |
-| Monica | Code review + security review | `agents/monica.md` | you pick |
+| Monica | Code review + security review + simplicity check (change must not make code more complex) | `agents/monica.md` | you pick |
 
 Each Friend = one line in `models.yaml`: tool + model. User picks. Change anytime with `scripts/configure.sh`.
 Team lines live in `phrases.md`. Own words only. Never quote show scripts or songs.
@@ -67,7 +67,7 @@ Plain markdown + bash. No tool that only one vendor has.
    6. Joey → code
    7. Chandler → tests
    8. Janice pass 2 (if ran pass 1) → walks it as each user, updates docs + CHANGELOG, writes PR "How to use". FLOW OK or FLOW ISSUES.
-   9. Monica → review. APPROVED or CHANGES REQUESTED.
+   9. Monica → review: code, security, simplicity (runs `scripts/simplicity.sh` first, 0 tokens). APPROVED or CHANGES REQUESTED. More complex without a reason = changes requested.
 5. **Fix loop.** Chandler fails, Janice finds flow issues or Monica asks changes → back to Joey → test + walk + review again. Max 3 rounds. Still bad → stop, tell user.
 6. **Wrap up — spec.** Ross fills `SPEC.md` Part 2: steps taken, changes, changes vs plan, how tested, review + security, open questions. Status = DONE (or STOPPED + why). Then:
    - **Repo:** copy to `docs/specs/<task-id>.md` in main repo (or folder repo already uses for specs/ADRs). Commit on feature branch, so it goes in with the PR.

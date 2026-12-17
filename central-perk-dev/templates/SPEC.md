@@ -66,6 +66,7 @@ How to use (for PR):
 Verdict:
 Findings and how fixed:
 Accepted risks:
+Simplicity: SIMPLER / SAME / MORE COMPLEX (+ reason). Net lines, new files, new packages:
 
 ### Open questions / follow-ups
 -
