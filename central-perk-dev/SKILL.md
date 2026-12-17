@@ -1,12 +1,12 @@
 ---
 name: central-perk-dev
-description: Develop a feature or work a Jira task with a Friends-themed agent team. Ross orchestrates; Joey develops, Chandler tests, Monica reviews (incl. security), Rachel designs, Phoebe brainstorms requirements and edge cases. Works in Claude Code, Codex, GitHub Copilot CLI, Gemini CLI or any agent that reads markdown and runs shell. Use when the user hands over a Jira ticket or feature request and wants the Central Perk team on it.
+description: Develop a feature or work a Jira task with a Friends-themed agent team. Ross orchestrates; Joey develops, Chandler tests, Monica reviews (incl. security), Rachel designs, Janice checks usage and flow (how users and API clients will use it, docs), Phoebe brainstorms requirements and edge cases. Works in Claude Code, Codex, GitHub Copilot CLI, Gemini CLI or any agent that reads markdown and runs shell. Use when the user hands over a Jira ticket or feature request and wants the Central Perk team on it.
 compatibility: Requires git and bash. Optional - python3 for the HTML report; Jira/wiki connector or CLI; claude, codex, copilot, gemini or any added CLI for per-Friend models.
 ---
 
 # Central Perk Dev Team
 
-Jira task in. Reviewed code out. Six Friends do the work, plus Gunther when you need a tech scout. Each one has own folder and own instructions file.
+Jira task in. Reviewed code out. Seven Friends do the work, plus Gunther when you need a tech scout. Each one has own folder and own instructions file.
 
 ## Cast
 
@@ -16,6 +16,7 @@ Jira task in. Reviewed code out. Six Friends do the work, plus Gunther when you 
 | Phoebe | Acceptance criteria, weird edge cases | `agents/phoebe.md` | you pick |
 | Gunther | Tech scout (on demand): narrows scope with you, compares technologies, recommends | `agents/gunther.md` | you pick |
 | Rachel | Design: UI, API shape, text | `agents/rachel.md` | you pick |
+| Janice | Usage + flow: who uses it, flow before vs after, API/CLI usage examples, what breaks for old clients; walks the finished feature as a user, updates docs | `agents/janice.md` | you pick |
 | Joey | Writes code | `agents/joey.md` | you pick |
 | Chandler | Tests | `agents/chandler.md` | you pick |
 | Monica | Code review + security review | `agents/monica.md` | you pick |
@@ -43,7 +44,7 @@ Plain markdown + bash. No tool that only one vendor has.
 
 0. **First run: pick models.** If `models.yaml` says `configured: false`, ask user before anything else (host's question tool if it has one, else plain question). Two questions, no more:
    1. "Which model for the team?" Options: host's models from `models.yaml` `models:` (host listed first), "host default", or type any model name. Other tools only if user asks.
-   2. "Different model for any Friend?" Show the 7 Friends with what they get now. Add one tip line: strongest model pays off for Ross, Phoebe, Gunther, Rachel, Monica; cheaper fine for Joey, Chandler. User names Friend + model, or says no.
+   2. "Different model for any Friend?" Show the 8 Friends with what they get now. Add one tip line: strongest model pays off for Ross, Phoebe, Gunther, Rachel, Monica; cheaper fine for Joey, Chandler, Janice. User names Friend + model, or says no.
    Then run `scripts/configure.sh all=<tool>:<model> [<friend>=<tool>:<model> ...]` (model left out = tool default). It saves and sets `configured: true`.
    - Host has no model list (e.g. Copilot) → tell user to run `/model` in host and pick a name, or keep host default.
    - Already `configured: true` but Friends on a tool that is not the host → say so once, ask "Keep, or move to <host>?".
@@ -61,11 +62,13 @@ Plain markdown + bash. No tool that only one vendor has.
    1. Phoebe → criteria + edge cases
    2. Gunther (only if sent) → first writes scope questions. Ross asks user, saves answers in `gunther/SCOPE.md`. Then Gunther researches + recommends. Ross shows user the pick; user decides.
    3. Rachel (if UI/API) → design. Can run with Phoebe same time. Runs after Gunther if Gunther's pick changes the design.
-   4. Ross → `ross/PLAN.md`. Fill `SPEC.md` Part 1 (plan). Status = IN PROGRESS. Commit SPEC to repo (see step 6) so plan is in repo before code.
-   5. Joey → code
-   6. Chandler → tests
-   7. Monica → review. APPROVED or CHANGES REQUESTED.
-5. **Fix loop.** Chandler fails or Monica asks changes → back to Joey → test + review again. Max 3 rounds. Still bad → stop, tell user.
+   4. Janice pass 1 (if user-facing: UI, API, CLI, config, behaviour) → `janice/FLOW.md`: flow before vs after, usage examples, breaking changes, docs to change. Same time as Rachel. Flow questions → user before code.
+   5. Ross → `ross/PLAN.md`. Fill `SPEC.md` Part 1 (plan). Status = IN PROGRESS. Commit SPEC to repo (see step 6) so plan is in repo before code.
+   6. Joey → code
+   7. Chandler → tests
+   8. Janice pass 2 (if ran pass 1) → walks it as each user, updates docs + CHANGELOG, writes PR "How to use". FLOW OK or FLOW ISSUES.
+   9. Monica → review. APPROVED or CHANGES REQUESTED.
+5. **Fix loop.** Chandler fails, Janice finds flow issues or Monica asks changes → back to Joey → test + walk + review again. Max 3 rounds. Still bad → stop, tell user.
 6. **Wrap up — spec.** Ross fills `SPEC.md` Part 2: steps taken, changes, changes vs plan, how tested, review + security, open questions. Status = DONE (or STOPPED + why). Then:
    - **Repo:** copy to `docs/specs/<task-id>.md` in main repo (or folder repo already uses for specs/ADRs). Commit on feature branch, so it goes in with the PR.
    - **Jira:** post short summary + spec as comment on ticket.
@@ -89,14 +92,14 @@ Long tasks fill the context. Then Friends get dropped and questions get lost. Ru
 - Suggest strongest model only where it pays: planning, design, security. Cheaper for code, tests, anything mechanical. User decides.
 - Briefs ≤ 15 lines. Pass file paths, not file text. Each Friend reads only files its brief names.
 - `OUTPUT.md` ≤ 60 lines. `## Report` ≤ 5 lines. Caveman style everywhere.
-- Skip Rachel without UI/API change. Gunther only when sent.
+- Skip Rachel without UI/API change. Skip Janice without user-facing change. Gunther only when sent.
 - Fix rounds: send only failing items, not whole history. Max 3.
 - `COSTS.md`: one row per step (friend, tool, model, time). `run_role.sh` adds rows. If tool shows tokens or cost (Claude Code `/cost`, Codex and Copilot stats), Ross writes them in. Expensive step → tell user.
 
 ## Rules for all
 - No copyright risk: no quotes, lyrics or scripts from the show or anything else. Names + own lines only.
 - Team lines only in status updates. One per update max. Code, commits, reports = plain and serious.
-- Stay in `work/<task-id>/`. Write only own folder (Joey also repos).
+- Stay in `work/<task-id>/`. Write only own folder (Joey also repos; Janice also docs files in repos).
 - No force-push. No secrets in code.
 - Not sure → write in "Open questions", tell Ross.
 

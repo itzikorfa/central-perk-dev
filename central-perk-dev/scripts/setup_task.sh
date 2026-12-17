@@ -2,7 +2,7 @@
 # Usage: setup_task.sh <task-id> [roles...]
 # Creates work/<task-id>/ with a folder per character, each holding
 # INSTRUCTIONS.md (from agents/), BRIEF.md and OUTPUT.md.
-# Default roles: all six core Friends. Joey, Chandler and Monica are always added.
+# Default roles: all seven core Friends (Rachel + Janice only matter for user-facing changes). Joey, Chandler and Monica are always added.
 # Gunther (tech scout) only when named, e.g.: setup_task.sh PROJ-1 phoebe gunther
 set -euo pipefail
 
@@ -19,7 +19,7 @@ TASK_DIR="$WORK_ROOT/$TASK_ID"
 if [ $# -gt 0 ]; then
   ROLES=("ross" "$@" "joey" "chandler" "monica")
 else
-  ROLES=(ross phoebe rachel joey chandler monica)
+  ROLES=(ross phoebe rachel janice joey chandler monica)
 fi
 # de-duplicate, keep order
 # (no mapfile: macOS ships bash 3.2)
@@ -52,6 +52,9 @@ for role in "${ROLES[@]}"; do
     for f in QUESTIONS SCOPE OPTIONS; do
       [ -f "$dir/$f.md" ] || printf '# %s — %s\n\n' "$f" "$TASK_ID" > "$dir/$f.md"
     done
+  fi
+  if [ "$role" = janice ]; then
+    [ -f "$dir/FLOW.md" ] || printf '# FLOW — %s\n\n## Who uses it\n\n## Flow now vs after\n\n## API / CLI usage\n\n## What breaks for who\n\n## Find it\n\n## Docs to change\n' "$TASK_ID" > "$dir/FLOW.md"
   fi
   [ -f "$dir/BRIEF.md" ]  || printf '# Brief for %s — %s\n\n_Ross fills this in._\n' "$role" "$TASK_ID" > "$dir/BRIEF.md"
   [ -f "$dir/OUTPUT.md" ] || printf '# %s output — %s\n\n## Open questions\n\n## Report\n- Did:\n- Why:\n- Why best:\n' "$role" "$TASK_ID" > "$dir/OUTPUT.md"

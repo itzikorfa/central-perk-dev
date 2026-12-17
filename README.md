@@ -1,6 +1,6 @@
 # Central Perk Dev Team
 
-An agent skill that takes a Jira task (or any feature request) to reviewed, tested code with a six-person team (plus an on-demand tech scout), each named after a *Friends* character:
+An agent skill that takes a Jira task (or any feature request) to reviewed, tested code with a seven-person team (plus an on-demand tech scout), each named after a *Friends* character:
 
 | Friend | Job |
 |---|---|
@@ -8,6 +8,7 @@ An agent skill that takes a Jira task (or any feature request) to reviewed, test
 | Phoebe | Acceptance criteria and edge cases |
 | Gunther | Tech scout, on demand: asks what matters (security, cost, deployment…), then compares technologies and recommends |
 | Rachel | Design: UI, API shape, user-facing text |
+| Janice | Usage and flow: how users and API clients will use the feature, what changes in their flow, what breaks for old clients; walks through the finished feature and updates the docs |
 | Joey | Developer |
 | Chandler | Tester |
 | Monica | Code and security reviewer |

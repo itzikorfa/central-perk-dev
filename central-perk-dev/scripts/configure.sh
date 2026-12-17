@@ -6,7 +6,7 @@
 #
 # Non-interactive (Ross uses this after asking you in chat):
 #   scripts/configure.sh all=openai:gpt-6.1-sol monica=openai:gpt-6.2-sol
-#   Name : all, or one friend (ross phoebe gunther rachel joey chandler monica)
+#   Name : all, or one friend (ross phoebe gunther rachel janice joey chandler monica)
 #   Value: <tool>:<model>  or just <tool> (= that tool's default model)
 #          tool = a name under "cli:" in models.yaml (claude, openai/codex, gemini, copilot, or yours)
 #          model = any name your tool accepts
@@ -16,7 +16,7 @@ set -euo pipefail
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CFG="$SKILL_DIR/models.yaml"
 TOOLS=$(sed -n '/^cli:/,/^[A-Za-z]/p' "$CFG" | sed -nE 's/^  ([A-Za-z0-9_-]+):.*/\1/p' | tr '\n' ' ')
-FRIENDS="ross phoebe gunther rachel joey chandler monica"
+FRIENDS="ross phoebe gunther rachel janice joey chandler monica"
 
 alias_tool() {  # names people use -> key under "cli:"
   case "$1" in
@@ -63,7 +63,7 @@ if [ $# -gt 0 ]; then
     check_tool "$tool"
     case "$name" in
       all|host) for f in $FRIENDS; do set_friend "$f" "$tool" "$model"; done ;;
-      ross|phoebe|gunther|rachel|joey|chandler|monica) set_friend "$name" "$tool" "$model" ;;
+      ross|phoebe|gunther|rachel|janice|joey|chandler|monica) set_friend "$name" "$tool" "$model" ;;
       *) echo "Unknown name: $name (use all or a friend name)" >&2; exit 1 ;;
     esac
   done
@@ -73,7 +73,7 @@ else
   d=$(current ross); tool=$(ask_tool "${d%%:*}"); model=$(ask_model "$tool" "")
   for f in $FRIENDS; do set_friend "$f" "$tool" "$model"; done
   echo >&2
-  echo "Tip: strongest model pays off for Ross, Phoebe, Gunther, Rachel, Monica; cheaper is fine for Joey, Chandler." >&2
+  echo "Tip: strongest model pays off for Ross, Phoebe, Gunther, Rachel, Monica; cheaper is fine for Joey, Chandler, Janice." >&2
   read -r -p "Change one Friend (e.g. joey)? Name or Enter to finish: " one
   while [ -n "$one" ]; do
     [[ " $FRIENDS " == *" $one "* ]] || { echo "Unknown friend: $one" >&2; exit 1; }

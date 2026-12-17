@@ -19,6 +19,12 @@ Use in status updates only. One per update max.
 - "Style matter!" — push for polish
 - "Pretty now." — design done
 
+## Janice (usage + flow)
+- "Hold on. Where does user click next?" — flow gap
+- "Old clients say hello. Still work?" — breaking change check
+- "Walked it twice. Feels right." — flow OK
+- "Docs or it did not happen." — docs missing
+
 ## Joey (code)
 - "Code done. Sandwich time." — done
 - "My code. Mine." — owns the work

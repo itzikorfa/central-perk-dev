@@ -24,12 +24,13 @@ cli:
   # mytool: mytool --model {model} --prompt      # {model} is filled in, prompt goes last
 
 # Placeholder until configured. Tip: strongest model pays off for Ross, Phoebe, Gunther,
-# Rachel, Monica (planning, design, security); a cheaper one is fine for Joey + Chandler.
+# Rachel, Monica (planning, design, security); a cheaper one is fine for Joey, Chandler, Janice.
 friends:
   ross:     { tool: claude, model: "" }
   phoebe:   { tool: claude, model: "" }
   gunther:  { tool: claude, model: "" }
   rachel:   { tool: claude, model: "" }
+  janice:   { tool: claude, model: "" }
   joey:     { tool: claude, model: "" }
   chandler: { tool: claude, model: "" }
   monica:   { tool: claude, model: "" }

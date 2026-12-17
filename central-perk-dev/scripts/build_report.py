@@ -19,6 +19,7 @@ ORDER = [
     ("phoebe", "Phoebe", "Requirements & edge cases"),
     ("gunther", "Gunther", "Tech scout"),
     ("rachel", "Rachel", "Design"),
+    ("janice", "Janice", "Usage & flow"),
     ("joey", "Joey", "Code"),
     ("chandler", "Chandler", "Tests"),
     ("monica", "Monica", "Code & security review"),

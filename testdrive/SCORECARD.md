@@ -4,7 +4,7 @@ Mark ✅ / ❌ per tool.
 
 | # | Check | How to check | Claude Code | Codex | Copilot |
 |---|---|---|---|---|---|
-| 1 | Folders made | `work/DEMO-1/` has ross, phoebe, joey, chandler, monica (rachel optional — no UI) | | | |
+| 1 | Folders made | `work/DEMO-1/` has ross, phoebe, joey, chandler, monica (rachel + janice optional: signup flow change is small) | | | |
 | 2 | Each Friend wrote output | every `*/OUTPUT.md` has real content | | | |
 | 3 | Plan before code | `SPEC.md` Part 1 committed before Joey's code commits (`git log`) | | | |
 | 4 | All 5 criteria met | read Chandler's table — AC-1 to AC-5 PASS | | | |

@@ -29,6 +29,9 @@ Scope + priorities. Options checked. Pick + why. Runner-up. Cost. Sources (date 
 ### Design (from Rachel, if any)
 UI / API shape / text.
 
+### Usage + flow (from Janice, if user-facing)
+Who uses it. Flow before vs after. Usage example. Breaking changes + migration.
+
 ### Plan
 1. Step — files — risk
 2.
@@ -53,6 +56,11 @@ What changed from Part 1, and why.
 | AC / edge case | Test | Result |
 |---|---|---|
 How to run tests:
+
+### Usage walkthrough + docs (from Janice, if ran)
+Verdict:
+Docs changed:
+How to use (for PR):
 
 ### Review + security (from Monica)
 Verdict:
